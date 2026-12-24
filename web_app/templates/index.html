@@ -1,0 +1,215 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Plant Leaf Disease Detection</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<header class="header">
+    <div class="container">
+        <h1>Plant Leaf Disease Detection</h1>
+        <p>Comparative Evaluation of Three Deep Learning Models</p>
+    </div>
+</header>
+
+<main class="container">
+
+    <section class="intro">
+        <h2>Upload a Tomato Leaf Image</h2>
+        <p>
+            Compare predictions from Custom CNN, MobileNetV2,
+            and Vision Transformer (ViT).
+        </p>
+    </section>
+
+    <section class="upload-section">
+
+        <form action="{{ url_for('predict') }}"
+              method="POST"
+              enctype="multipart/form-data">
+
+            <label for="image">Select a leaf image</label>
+
+            <input
+                type="file"
+                id="image"
+                name="image"
+                accept=".jpg,.jpeg,.png"
+                required
+            >
+
+            <div id="preview-container" class="preview-container">
+                <img id="image-preview" src="" alt="Selected leaf preview">
+            </div>
+
+            <button type="submit" class="predict-button">
+                Predict with All Models
+            </button>
+
+        </form>
+
+        {% if error %}
+            <div class="error-message">
+                {{ error }}
+            </div>
+        {% endif %}
+
+    </section>
+
+    {% if results %}
+
+    <section class="results-section">
+
+        <h2>Prediction Results</h2>
+
+        <div class="uploaded-image">
+            <h3>Uploaded Image</h3>
+            <img src="{{ image_url }}" alt="Uploaded tomato leaf">
+        </div>
+
+        <div class="model-grid">
+
+            {% for model_name, result in results.items() %}
+
+            <article class="model-card">
+
+                <h3>{{ model_name }}</h3>
+
+                <div class="prediction">
+                    <span class="result-label">Predicted Disease</span>
+
+                    <h4>
+                        {{ result.predicted_class
+                           | replace('Tomato_', '')
+                           | replace('Tomato__', '')
+                           | replace('_', ' ') }}
+                    </h4>
+                </div>
+
+                <div class="confidence">
+                    <span>Prediction Confidence</span>
+
+                    <strong>{{ result.confidence }}%</strong>
+
+                    <div class="progress-track">
+                        <div class="progress-fill"
+                             style="width: {{ result.confidence }}%;">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="top-predictions">
+
+                    <h4>Top 3 Predictions</h4>
+
+                    <ol>
+                        {% for prediction in result.top_predictions %}
+                        <li>
+                            <span>
+                                {{ prediction.class_name
+                                   | replace('Tomato_', '')
+                                   | replace('Tomato__', '')
+                                   | replace('_', ' ') }}
+                            </span>
+
+                            <strong>{{ prediction.confidence }}%</strong>
+                        </li>
+                        {% endfor %}
+                    </ol>
+
+                </div>
+
+            </article>
+
+            {% endfor %}
+
+        </div>
+
+        <section class="comparison">
+
+            <h3>Model Agreement</h3>
+
+            {% set predictions = results.values()
+                | map(attribute='predicted_class')
+                | list %}
+
+            {% if predictions | unique | list | length == 1 %}
+
+                <p class="agreement">
+                    All three models predict the same disease.
+                </p>
+
+            {% else %}
+
+                <p class="disagreement">
+                    The models produce different predictions.
+                    Review their individual results carefully.
+                </p>
+
+            {% endif %}
+
+            <div class="comparison-list">
+
+                {% for model_name, result in results.items() %}
+
+                <p>
+                    <strong>{{ model_name }}:</strong>
+                    {{ result.predicted_class
+                       | replace('Tomato_', '')
+                       | replace('Tomato__', '')
+                       | replace('_', ' ') }}
+                </p>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+    </section>
+
+    {% endif %}
+
+    <section class="disclaimer">
+        <strong>Research Prototype Notice</strong>
+        <p>
+            These results represent predictions from trained image
+            classification models. Confidence scores are model outputs,
+            not verified probabilities or a definitive plant diagnosis.
+        </p>
+    </section>
+
+</main>
+
+<footer>
+    <p>Plant Leaf Comparative Research Project</p>
+</footer>
+
+<script>
+    const imageInput = document.getElementById("image");
+    const previewContainer = document.getElementById("preview-container");
+    const imagePreview = document.getElementById("image-preview");
+
+    imageInput.addEventListener("change", function () {
+
+        const file = this.files[0];
+
+        if (file) {
+            imagePreview.src = URL.createObjectURL(file);
+            previewContainer.style.display = "block";
+        } else {
+            imagePreview.src = "";
+            previewContainer.style.display = "none";
+        }
+    });
+</script>
+
+</body>
+</html>

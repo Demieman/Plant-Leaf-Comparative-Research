@@ -1,0 +1,4 @@
+model_a,model_b,model_a_only_correct,model_b_only_correct,discordant_pairs,raw_p_value,holm_adjusted_p_value,significant_at_0.05
+CNN,MobileNetV2,170,100,270,2.4290846458478996e-05,7.287253937543699e-05,True
+CNN,ViT,88,74,162,0.3070673333444639,0.3070673333444639,False
+MobileNetV2,ViT,113,169,282,0.0010207396093161647,0.0020414792186323294,True

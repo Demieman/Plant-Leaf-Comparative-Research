@@ -1,0 +1,10 @@
+﻿.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+classification_dataset_10/
+web_app/static/uploads/*
+!web_app/static/uploads/.gitkeep
+.env
+*.log

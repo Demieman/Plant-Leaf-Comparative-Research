@@ -1,0 +1,16 @@
+{
+    "processor": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+    "machine": "AMD64",
+    "physical_cores": 4,
+    "logical_processors": 8,
+    "total_ram_gb": 15.73,
+    "device": "cpu",
+    "torch_version": "2.15.0+cpu",
+    "python_version": "3.11.9",
+    "image_size": 160,
+    "batch_size": 16,
+    "cpu_threads": 4,
+    "repetitions": 5,
+    "warmup_batches": 10,
+    "timing_scope": "Model forward pass only; excludes image loading and preprocessing."
+}
